@@ -208,6 +208,18 @@ td.favtd{white-space:nowrap}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #status{font-size:13px;color:var(--muted)}
 select#src{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+/* ---------- Kaçırdıklarınız (yayından hızla kalkan kelepirler) ---------- */
+.missed{margin:26px 0 8px}
+.missed[hidden]{display:none}
+.missed h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.missed-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.missed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;opacity:.95}
+.mcard .mt{font-weight:700;font-size:14.5px;line-height:1.3}
+.mcard .ms{color:var(--muted);font-size:12.5px;margin:4px 0 8px}
+.mcard .mp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800}
+.mcard .mu{color:var(--accent);font-weight:700;font-size:13px}
+.mcard .mtime{margin-top:8px;display:inline-block;background:var(--bad-soft);color:var(--bad);font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 10px}
 </style>
 </head>
 <body>
@@ -265,6 +277,12 @@ select#src{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backg
   </div>
   <div class="tablewrap" id="tablewrap"></div>
   <div class="note" id="note"></div>
+  <section class="missed" id="missed" hidden aria-labelledby="missed-h">
+    <h2 id="missed-h">🔥 Kaçırdıklarınız</h2>
+    <p class="missed-sub">Bu sitede yayınlandıktan kısa süre sonra yayından kalkan kelepirler. Yeni fırsatları ilk görmek için sayfayı sık ziyaret edin.</p>
+    <div class="missed-grid" id="missed-grid"></div>
+    <div class="note">Süre, ilanın sitemizde yayınlanmasından ilan sitesinde yayından kalkmasına kadar geçen zamandır.</div>
+  </section>
 <div id="toast" role="status" aria-live="polite"></div>
 </main>
 <footer class="foot">Bu sitede ilan yayınlanmaz; her ilan, ilgili ilan sitesindeki sayfasına bağlanır. Listelenen fiyat ve bilgiler bilgilendirme amaçlıdır, satın almadan önce ilan sayfasından doğrulayın. Bu site, ilan sitelerinden herhangi biriyle bağlantılı değildir.</footer>
@@ -640,6 +658,31 @@ $("focus").addEventListener("click", e => {
 document.title = SITE_ADI + " – Piyasadan ucuz ikinci el araçlar";
 $("site-adi").textContent = SITE_ADI;
 loadData();
+/* ---------- Kaçırdıklarınız ---------- */
+function fmtSure(h){
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + " dakikada";
+  if (h < 48) return Math.round(h) + " saatte";
+  return (h / 24).toFixed(1).replace(".", ",").replace(",0", "") + " günde";
+}
+async function loadMissed(){
+  try {
+    const res = await fetch("kacirdiklariniz.json?v=" + Date.now(), {cache: "no-store"});
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = (data.ilanlar || []).slice(0, 8);
+    if (!list.length) return;
+    $("missed-grid").innerHTML = list.map(x => {
+      const c = prettyCar(x.marka, x.model);
+      const specs = [x.yil, x.km != null ? nf.format(x.km) + " km" : "", x.il].filter(Boolean).map(esc).join(" · ");
+      return `<div class="mcard"><div class="mt">${esc(c.brand)} ${esc(c.model)}${c.auto ? " · Otomatik" : ""}</div>`
+        + `<div class="ms">${specs}</div>`
+        + `<div class="mp"><span>${fmtTL(x.fiyat)}</span>${x.ucuz != null ? `<span class="mu">%${esc(String(x.ucuz).replace(".", ","))} ucuzdu</span>` : ""}</div>`
+        + `<span class="mtime">⏱ ${fmtSure(x.sure_saat)} gitti</span></div>`;
+    }).join("");
+    $("missed").hidden = false;
+  } catch (e) { /* dosya yoksa bölüm gizli kalır */ }
+}
+loadMissed();
 setInterval(loadData, 5 * 60 * 1000);
 
 </script>
