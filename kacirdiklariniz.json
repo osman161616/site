@@ -1,4 +1,17 @@
 {
- "guncelleme": "2026-12-12T18:34:15",
- "ilanlar": []
+ "guncelleme": "2026-12-13T13:32:43",
+ "ilanlar": [
+  {
+   "marka": "ford",
+   "model": "fiesta-1.5-tdci-trend",
+   "ad": "Ford Fiesta 1.5 TDCI Trend",
+   "yil": 2013,
+   "km": 176000,
+   "fiyat": 545000,
+   "il": "Kahramanmaraş",
+   "ucuz": 17.5,
+   "sure_saat": 17.07,
+   "kalkis": "2026-12-13 13:20:27"
+  }
+ ]
 }
