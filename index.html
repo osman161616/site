@@ -208,18 +208,15 @@ td.favtd{white-space:nowrap}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #status{font-size:13px;color:var(--muted)}
 select#src{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-/* ---------- Kaçırdıklarınız (yayından hızla kalkan kelepirler) ---------- */
-.missed{margin:26px 0 8px}
-.missed[hidden]{display:none}
-.missed h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
-.missed-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
-.missed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.mcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;opacity:.95}
-.mcard .mt{font-weight:700;font-size:14.5px;line-height:1.3}
-.mcard .ms{color:var(--muted);font-size:12.5px;margin:4px 0 8px}
-.mcard .mp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800}
-.mcard .mu{color:var(--accent);font-weight:700;font-size:13px}
-.mcard .mtime{margin-top:8px;display:inline-block;background:var(--bad-soft);color:var(--bad);font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 10px}
+/* ---------- Fiyatı düşenler / Kaçırdıklarınız ---------- */
+.dusus-b{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accent-soft, rgba(16,185,129,.12));color:var(--accent);white-space:nowrap}
+.dusus-b s{color:var(--muted);font-weight:500}
+.satis-b{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--bad-soft);color:var(--bad);white-space:nowrap}
+tr.sold td, .card.sold{opacity:.93}
+.card.sold{border-left:4px solid var(--bad)}
+tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decoration-color:var(--bad)}
+.c-extra{margin:-4px 0 8px}
+#range .btn.kacan-btn.active{background:var(--bad);border-color:var(--bad);color:#fff}
 </style>
 </head>
 <body>
@@ -272,17 +269,14 @@ select#src{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backg
     <button class="btn ghost" data-r="d3">Son 3 gün<small></small></button>
     <button class="btn ghost" data-r="week">Bu hafta<small></small></button>
     <button class="btn ghost" data-r="all">Tümü<small></small></button>
+    <button class="btn ghost" data-r="dusus" title="Son 7 günde fiyatı düşen ilanlar">📉 Fiyatı düşenler<small></small></button>
+    <button class="btn ghost kacan-btn" data-r="kacan" title="Bu sitede yayınlandıktan sonra satılan ilanlar (son 7 gün)">🔥 Kaçırdıklarınız<small></small></button>
     <button class="btn ghost fav-btn" data-r="fav">♥ Favoriler<small></small></button>
     <button class="btn ghost sharebtn" type="button" id="share1" title="Bu süzgeçlerle sayfa bağlantısını paylaş">Bağlantıyı paylaş</button>
   </div>
   <div class="tablewrap" id="tablewrap"></div>
   <div class="note" id="note"></div>
-  <section class="missed" id="missed" hidden aria-labelledby="missed-h">
-    <h2 id="missed-h">🔥 Kaçırdıklarınız</h2>
-    <p class="missed-sub">Bu sitede yayınlandıktan kısa süre sonra yayından kalkan kelepirler. Yeni fırsatları ilk görmek için sayfayı sık ziyaret edin.</p>
-    <div class="missed-grid" id="missed-grid"></div>
-    <div class="note">Süre, ilanın sitemizde yayınlanmasından ilan sitesinde yayından kalkmasına kadar geçen zamandır.</div>
-  </section>
+
 <div id="toast" role="status" aria-live="polite"></div>
 </main>
 <footer class="foot">Bu sitede ilan yayınlanmaz; her ilan, ilgili ilan sitesindeki sayfasına bağlanır. Listelenen fiyat ve bilgiler bilgilendirme amaçlıdır, satın almadan önce ilan sayfasından doğrulayın. Bu site, ilan sitelerinden herhangi biriyle bağlantılı değildir.</footer>
@@ -318,10 +312,12 @@ function vitesBadge(r){
 /* ---------- Süzme + sıralama ---------- */
 function dayStart(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
 function inRange(r, mode){
-  if (mode === "all") return true;
+  if (mode === "all" || mode === "kacan") return true;
   if (mode === "fav") return isFav(r);
-  if (!r.tarih) return false;
-  const today = dayStart(new Date()), d = dayStart(r.tarih);
+  if (mode === "dusus") return !!r.dusus;
+  const t = guncelTarih(r);   // fiyatı bugün düşen ilan 'Bugün' sekmesinde de görünür
+  if (!t) return false;
+  const today = dayStart(new Date()), d = dayStart(t);
   if (mode === "today") return +d === +today;
   if (mode === "d2" || mode === "d3") {  // bugün dahil, geriye doğru 2 / 3 gün
     const from = new Date(today); from.setDate(today.getDate() - (mode === "d2" ? 1 : 2));
@@ -354,7 +350,8 @@ function sorted(rows){
   const { key, dir } = state.sort;
   const val = r => key === "arac" ? r.brand + " " + r.model : key === "konum" ? r.il + " " + r.ilce
     : key === "hasar" ? r.degisen.length * 100 + r.boyali.length * 10 + r.lokal.length + (r.agir ? 1000 : 0)
-    : key === "tarih" ? (r.tarih ? +r.tarih : null) : r[key];
+    : key === "tarih" ? (r.tarih ? +r.tarih : null)
+    : key === "dusus" ? dususYuzde(r) : key === "satis" ? r.satis : r[key];
   return rows.slice().sort((a, b) => {
     const x = val(a), y = val(b);
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
@@ -430,7 +427,7 @@ function detailHtml(r){
 
 const SITE_ADI = "Kelepir Arabalar";
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
-const state = { rows: [], range: "today", sort: { key: "ucuz", dir: -1 }, limit: 100, open: new Set(), updated: null, hashApplied: false, focusId: null };
+const state = { rows: [], kacan: [], range: "today", sort: { key: "ucuz", dir: -1 }, limit: 100, open: new Set(), updated: null, hashApplied: false, focusId: null };
 /* ---------- Favoriler (bu cihazın tarayıcısında saklanır) ---------- */
 const FAV_KEY = "kelepir_favoriler";
 let favMem = [];
@@ -447,12 +444,12 @@ const favBtn = r => `<button class="fav${isFav(r) ? " on" : ""}" type="button" d
 /* ---------- Paylaşılabilir bağlantı (süzgeçler adres çubuğuna yazılır) ---------- */
 const HF = { q: "f-q", marka: "f-brand", il: "f-il", yil: "f-yilmin", fiyat: "f-fmax", km: "f-kmmax", ucuz: "f-umin" };
 const HC = { agir: "c-agir", deg: "c-deg", temiz: "c-temiz" };
-const SORT_KEYS = ["ucuz", "fiyat", "yil", "km", "tarih", "arac", "konum", "hasar"];
+const SORT_KEYS = ["ucuz", "fiyat", "yil", "km", "tarih", "arac", "konum", "hasar", "dusus", "satis"];
 function hashString(withFocus){
   const p = new URLSearchParams();
   for (const [k, id] of Object.entries(HF)) { const v = $(id).value.trim(); if (v) p.set(k, v); }
   for (const [k, id] of Object.entries(HC)) if ($(id).checked) p.set(k, "1");
-  if (["d2", "d3", "week", "all"].includes(state.range)) p.set("r", state.range);  // varsayılan "bugün" ve kişisel favoriler bağlantıya yazılmaz
+  if (["d2", "d3", "week", "all", "dusus", "kacan"].includes(state.range)) p.set("r", state.range);  // varsayılan "bugün" ve kişisel favoriler bağlantıya yazılmaz
   const s = state.sort.key + ":" + state.sort.dir; if (s !== "ucuz:-1") p.set("s", s);
   if (withFocus && state.focusId) p.set("ilan", state.focusId);
   return p.toString();
@@ -464,7 +461,7 @@ function applyHash(){
   for (const [k, id] of Object.entries(HF)) { const el = $(id); el.value = p.get(k) || ""; }
   for (const [k, id] of Object.entries(HC)) $(id).checked = p.get(k) === "1";
   const fid = p.get("ilan"); state.focusId = fid && /^[\w-]{1,40}$/.test(fid) ? fid : null;
-  const r = p.get("r"); state.range = ["today", "d2", "d3", "week", "all"].includes(r) ? r : (state.range === "fav" ? "fav" : "today");
+  const r = p.get("r"); state.range = ["today", "d2", "d3", "week", "all", "dusus", "kacan"].includes(r) ? r : (state.range === "fav" ? "fav" : "today");
   // bugüne ait hiç ilan yoksa boş sayfa göstermek yerine tümünü aç (yalnızca ilk açılışta, bağlantıda aralık belirtilmemişse)
   if (!r && state.range === "today" && !state.hashApplied2) { state.hashApplied2 = true; if (state.rows.length && !state.rows.some(x => inRange(x, "today"))) state.range = "all"; }
   const s = (p.get("s") || "").split(":");
@@ -486,7 +483,31 @@ function toRow(x){
   if (x.tarih) { const m = String(x.tarih).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) tarih = new Date(+m[1], +m[2] - 1, +m[3]); }
   return { fiyat: num(x.fiyat), yil: num(x.yil), km: num(x.km), brand: car.brand, model: car.model, auto: car.auto,
     tarih, url: x.url || "", il: x.il || "", ilce: x.ilce || "", agir: !!x.agir,
-    boyali: x.boyali || [], degisen: x.degisen || [], lokal: x.lokal || [], ucuz: num(x.ucuz), ort: x.ort || "" };
+    boyali: x.boyali || [], degisen: x.degisen || [], lokal: x.lokal || [], ucuz: num(x.ucuz), ort: x.ort || "",
+    dusus: x.dusus && num(x.dusus.eski) != null ? { eski: num(x.dusus.eski), zaman: zamanOku(x.dusus.zaman) } : null,
+    satis: num(x.satis_saat), kalkis: zamanOku(x.kalkis), sold: x.satis_saat !== undefined };
+}
+function zamanOku(t){
+  const m = String(t || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+}
+/* İlanın 'güncellik' tarihi: ilan tarihi ya da fiyatının düştüğü gün (hangisi yeniyse) */
+function guncelTarih(r){ return r.dusus && r.dusus.zaman && (!r.tarih || r.dusus.zaman > r.tarih) ? r.dusus.zaman : r.tarih; }
+function dususYuzde(r){ return r.dusus && r.dusus.eski ? (r.dusus.eski - r.fiyat) / r.dusus.eski * 100 : null; }
+function fmtSure(h){
+  if (h == null) return "—";
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + " dakikada";
+  if (h < 48) return Math.round(h) + " saatte";
+  return (h / 24).toFixed(1).replace(".", ",").replace(",0", "") + " günde";
+}
+const kisaZaman = d => d ? d.toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+function dususBadge(r){
+  if (!r.dusus) return "";
+  const y = dususYuzde(r);
+  return `<span class="dusus-b" title="Fiyatın düştüğü an: ${esc(kisaZaman(r.dusus.zaman))}">📉 <s>${fmtTL(r.dusus.eski)}</s> → ${fmtTL(r.fiyat)}${y != null ? " (-%" + y.toFixed(1).replace(".", ",") + ")" : ""}</span>`;
+}
+function satisBadge(r){
+  return r.sold ? `<span class="satis-b" title="Yayından kalktığı an: ${esc(kisaZaman(r.kalkis))}">⏱ Sitede yayınlandıktan ${fmtSure(r.satis)} satıldı</span>` : "";
 }
 async function loadData(){
   try {
@@ -494,6 +515,7 @@ async function loadData(){
     if (!res.ok) throw new Error(res.status);
     const d = await res.json();
     state.rows = (d.ilanlar || []).map(toRow);
+    state.kacan = (d.kacanlar || []).map(x => toRow(Object.assign({ satis_saat: null }, x)));
     state.updated = d.guncelleme ? new Date(d.guncelleme) : null;
     refreshAll();
   } catch (e) {
@@ -528,13 +550,14 @@ const SHARE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" s
 const shareBtn = (r, label) => `<button class="sharecar" type="button" data-id="${esc(ilanId(r))}" aria-label="Bu ilanı paylaş" title="Bu ilanı paylaş">${SHARE_SVG}${label ? "<span>" + label + "</span>" : ""}</button>`;
 function ucuzOf(r){ return r.ucuz != null ? `<span class="ucuz">%${r.ucuz}<span class="bar"><i style="width:${Math.max(0, Math.min(100, r.ucuz * 3))}%"></i></span></span>` : "—"; }
 function cardHtml(r, open, focus){
-  return `<article class="card${focus ? " focus-card" : ""}" data-key="${esc(r.url || ilanId(r))}">
+  return `<article class="card${focus ? " focus-card" : ""}${r.sold ? " sold" : ""}" data-key="${esc(r.url || ilanId(r))}">
       <div class="c-top">
         ${favBtn(r)}
         <div class="c-name"><a href="${esc(r.url)}" target="_blank" rel="noopener nofollow">${esc(r.brand)} ${esc(r.model)}</a>${vitesBadge(r)}</div>
         <div class="c-price">${fmtTL(r.fiyat)}</div>
       </div>
       <div class="c-specs"><span>${r.yil ?? "—"}</span><span>${r.km != null ? nf.format(r.km) + " km" : "—"}</span><span>${esc(r.il)}${r.ilce ? " / " + esc(r.ilce) : ""}</span><span>${fmtDate(r.tarih)}</span></div>
+      ${r.sold || r.dusus ? `<div class="c-extra">${satisBadge(r)}${r.sold ? "" : dususBadge(r)}</div>` : ""}
       <div class="c-bottom"><div class="c-ucuz">${ucuzOf(r)}</div><div class="c-badges">${statusBadges(r)}</div></div>
       ${focus ? "" : `<div class="c-more"><span>${open ? "Hasar şemasını gizle ▴" : "Hasar şemasını göster ▾"}</span>${shareBtn(r, "Paylaş")}</div>`}
       ${open || focus ? `<div class="c-detail">${detailHtml(r)}</div>` : ""}
@@ -564,14 +587,16 @@ async function shareCar(id){
 function closeFocus(){ state.focusId = null; writeHash(); renderFocus(); }
 
 function render(){
-  const all = state.rows;
-  if (!all.length) { $("range").hidden = true; $("tablewrap").innerHTML = '<div class="empty"><h2>Henüz ilan yok</h2>Yakında burada olacak.</div>'; return; }
+  const kacanMod = state.range === "kacan";
+  const all = kacanMod ? state.kacan : state.rows;
+  if (!state.rows.length && !state.kacan.length) { $("range").hidden = true; $("tablewrap").innerHTML = '<div class="empty"><h2>Henüz ilan yok</h2>Yakında burada olacak.</div>'; return; }
   renderFocus();
   const rows = sorted(filtered(all));
   $("range").hidden = false;
   document.querySelectorAll("#range .btn[data-r]").forEach(b => {
     b.classList.toggle("active", b.dataset.r === state.range);
-    b.querySelector("small").textContent = all.filter(r => inRange(r, b.dataset.r)).length;
+    b.querySelector("small").textContent = b.dataset.r === "kacan" ? state.kacan.length
+      : state.rows.filter(r => inRange(r, b.dataset.r)).length;
   });
   const prices = rows.map(r => r.fiyat).filter(v => v != null);
   const avg = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : null;
@@ -584,6 +609,8 @@ function render(){
     [best != null ? "%" + best : "—", "en yüksek “% ucuz”"]
   ].map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
   const cols = [["arac","İlan"],["yil","Yıl","num"],["km","KM","num"],["fiyat","Fiyat","num"],["ucuz","% Ucuz","num"],["konum","Konum"],["tarih","Tarih"],["hasar","Durum"]];
+  const ekSutun = state.range === "dusus" ? ["dusus", "Fiyat düşüşü"] : kacanMod ? ["satis", "Satış süresi"] : null;
+  if (ekSutun) cols.splice(5, 0, ekSutun);   // % Ucuz sütunundan sonra
   let h = '<table><thead><tr><th class="favth"></th>' + cols.map(([k, t, c]) =>
     `<th data-k="${k}" class="${c || ""} ${state.sort.key === k ? "on" : ""}">${t}<span class="arr">${state.sort.key === k ? (state.sort.dir > 0 ? "▲" : "▼") : "↕"}</span></th>`).join("") + "</tr></thead><tbody>";
   let cards = "";
@@ -592,35 +619,49 @@ function render(){
     const key = r.url || i;
     const open = state.open.has(key);
     const ucuzHtml = r.ucuz != null ? `<span class="ucuz">%${r.ucuz}<span class="bar"><i style="width:${Math.max(0, Math.min(100, r.ucuz * 3))}%"></i></span></span>` : "—";
-    h += `<tr class="row" data-key="${esc(key)}">
+    const ekHucre = ekSutun ? `<td>${ekSutun[0] === "dusus" ? dususBadge(r) : satisBadge(r)}</td>` : "";
+    h += `<tr class="row${r.sold ? " sold" : ""}" data-key="${esc(key)}">
       <td class="favtd">${favBtn(r)}${shareBtn(r)}</td>
-      <td class="title"><a href="${esc(r.url)}" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">${esc(r.brand)} ${esc(r.model)}</a>${vitesBadge(r)}</td>
+      <td class="title"><a href="${esc(r.url)}" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">${esc(r.brand)} ${esc(r.model)}</a>${vitesBadge(r)}${!ekSutun && r.dusus ? "<br>" + dususBadge(r) : ""}</td>
       <td class="num">${r.yil ?? "—"}</td>
       <td class="num">${r.km != null ? nf.format(r.km) : "—"}</td>
       <td class="num price">${fmtTL(r.fiyat)}</td>
-      <td class="num">${ucuzHtml}</td>
+      <td class="num">${ucuzHtml}</td>${ekHucre}
       <td>${esc(r.il)}${r.ilce ? `<small style="color:var(--muted)"> / ${esc(r.ilce)}</small>` : ""}</td>
       <td>${fmtDate(r.tarih)}</td>
       <td>${statusBadges(r)}</td></tr>`;
-    if (open) h += `<tr class="detail"><td colspan="9">${detailHtml(r)}</td></tr>`;
+    if (open) h += `<tr class="detail"><td colspan="${ekSutun ? 10 : 9}">${detailHtml(r)}</td></tr>`;
     cards += cardHtml(r, open, false);
   });
   h += "</tbody></table>";
   h = `<div class="tbl">${h}</div><div class="cards">${cards}</div>`;
-  if (!shown.length) h = state.range === "fav" ? `<div class="empty"><h2>Henüz favori ilanınız yok</h2>İlanların yanındaki ♡ simgesine dokunarak beğendiğiniz ilanları buraya kaydedebilirsiniz.</div>` : `<div class="empty"><h2>Sonuç yok</h2>${state.range !== "all" ? "Bu zaman aralığında ilan yok. En yeni ilan tarihi: " + fmtDate(all.reduce((m, r) => r.tarih && (!m || r.tarih > m) ? r.tarih : m, null)) + "." : "Filtrelere uyan ilan bulunamadı."}</div>`;
+  if (!shown.length && kacanMod) h = `<div class="empty"><h2>Son 7 günde satılan kelepir yok</h2>Bu sitede yayınlandıktan sonra satılan ilanlar burada görünür.</div>`;
+  else if (!shown.length && state.range === "dusus") h = `<div class="empty"><h2>Fiyatı düşen ilan yok</h2>Son 7 günde fiyatı düşen ilanlar burada görünür.</div>`;
+  else if (!shown.length) h = state.range === "fav" ? `<div class="empty"><h2>Henüz favori ilanınız yok</h2>İlanların yanındaki ♡ simgesine dokunarak beğendiğiniz ilanları buraya kaydedebilirsiniz.</div>` : `<div class="empty"><h2>Sonuç yok</h2>${state.range !== "all" ? "Bu zaman aralığında ilan yok. En yeni ilan tarihi: " + fmtDate(all.reduce((m, r) => r.tarih && (!m || r.tarih > m) ? r.tarih : m, null)) + "." : "Filtrelere uyan ilan bulunamadı."}</div>`;
   if (rows.length > shown.length) h += `<div class="more"><button class="btn ghost" id="more">Daha fazla göster (${rows.length - shown.length} ilan daha)</button></div>`;
   $("mbar").hidden = false;
   const sv = state.sort.key + ":" + state.sort.dir;
   if ([...$("msort").options].some(o => o.value === sv)) $("msort").value = sv;
   $("tablewrap").innerHTML = h;
   writeHash();
-  $("note").textContent = "İlanlar varsayılan olarak en ucuzdan (% Ucuz en yüksek) sıralıdır. Bir ilana tıklarsanız araç üzerinde hasar şeması açılır; ilan adına tıklarsanız ilan sayfasına gidersiniz.";
+  $("note").textContent = kacanMod
+    ? "Bu ilanlar sitede yayınlandıktan sonra satıldı ya da yayından kaldırıldı. Süre, ilanın sitemizde yayınlanmasından ilan sitesinde yayından kalkmasına kadar geçen zamandır."
+    : state.range === "dusus"
+    ? "Son 7 günde fiyatı düşen ilanlar. Fiyatı düşen ilanlar 'Bugün' ve diğer tarih sekmelerinde, fiyatın düştüğü güne göre de görünür."
+    : "İlanlar varsayılan olarak en ucuzdan (% Ucuz en yüksek) sıralıdır. Bir ilana tıklarsanız araç üzerinde hasar şeması açılır; ilan adına tıklarsanız ilan sayfasına gidersiniz.";
   if (state.range === "fav") {
     const missing = state.favs.size - all.filter(isFav).length;
     if (missing > 0) $("note").innerHTML = `${missing} favori ilanınız artık listede yok (satılmış ya da kaldırılmış olabilir). <button class="linkbtn" id="favclean" type="button">Listeden kaldır</button>`;
   }
 }
-$("range").onclick = e => { const b = e.target.closest(".btn"); if (b && b.dataset.r) { state.range = b.dataset.r; state.limit = 100; render(); } };
+$("range").onclick = e => {
+  const b = e.target.closest(".btn"); if (!b || !b.dataset.r) return;
+  state.range = b.dataset.r; state.limit = 100;
+  if (state.range === "kacan") state.sort = { key: "satis", dir: 1 };          // en hızlı satılan önce
+  else if (state.range === "dusus") state.sort = { key: "dusus", dir: -1 };    // en çok düşen önce
+  else if (["satis", "dusus"].includes(state.sort.key)) state.sort = { key: "ucuz", dir: -1 };
+  render();
+};
 ["f-q","f-yilmin","f-fmax","f-kmmax","f-umin"].forEach(id => $(id).oninput = () => { state.limit = 100; render(); });
 ["f-brand","f-il","c-agir","c-deg","c-temiz"].forEach(id => $(id).onchange = () => { state.limit = 100; render(); });
 $("f-reset").onclick = () => {
@@ -658,31 +699,6 @@ $("focus").addEventListener("click", e => {
 document.title = SITE_ADI + " – Piyasadan ucuz ikinci el araçlar";
 $("site-adi").textContent = SITE_ADI;
 loadData();
-/* ---------- Kaçırdıklarınız ---------- */
-function fmtSure(h){
-  if (h < 1) return Math.max(1, Math.round(h * 60)) + " dakikada";
-  if (h < 48) return Math.round(h) + " saatte";
-  return (h / 24).toFixed(1).replace(".", ",").replace(",0", "") + " günde";
-}
-async function loadMissed(){
-  try {
-    const res = await fetch("kacirdiklariniz.json?v=" + Date.now(), {cache: "no-store"});
-    if (!res.ok) return;
-    const data = await res.json();
-    const list = (data.ilanlar || []).slice(0, 8);
-    if (!list.length) return;
-    $("missed-grid").innerHTML = list.map(x => {
-      const c = prettyCar(x.marka, x.model);
-      const specs = [x.yil, x.km != null ? nf.format(x.km) + " km" : "", x.il].filter(Boolean).map(esc).join(" · ");
-      return `<div class="mcard"><div class="mt">${esc(c.brand)} ${esc(c.model)}${c.auto ? " · Otomatik" : ""}</div>`
-        + `<div class="ms">${specs}</div>`
-        + `<div class="mp"><span>${fmtTL(x.fiyat)}</span>${x.ucuz != null ? `<span class="mu">%${esc(String(x.ucuz).replace(".", ","))} ucuzdu</span>` : ""}</div>`
-        + `<span class="mtime">⏱ ${fmtSure(x.sure_saat)} gitti</span></div>`;
-    }).join("");
-    $("missed").hidden = false;
-  } catch (e) { /* dosya yoksa bölüm gizli kalır */ }
-}
-loadMissed();
 setInterval(loadData, 5 * 60 * 1000);
 
 </script>
