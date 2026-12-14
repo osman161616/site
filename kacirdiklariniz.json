@@ -1,6 +1,18 @@
 {
- "guncelleme": "2026-12-13T13:32:43",
+ "guncelleme": "2026-12-13T23:04:01",
  "ilanlar": [
+  {
+   "marka": "renault",
+   "model": "symbol-1.5-dci-joy",
+   "ad": "Renault Symbol 1.5 DCI Joy",
+   "yil": 2016,
+   "km": 277000,
+   "fiyat": 495000,
+   "il": "Kocaeli",
+   "ucuz": 14.6,
+   "sure_saat": 1.35,
+   "kalkis": "2026-12-13 22:57:14"
+  },
   {
    "marka": "ford",
    "model": "fiesta-1.5-tdci-trend",
