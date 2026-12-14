@@ -209,7 +209,8 @@ td.favtd{white-space:nowrap}
 #status{font-size:13px;color:var(--muted)}
 select#src{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 /* ---------- Fiyatı düşenler / Kaçırdıklarınız ---------- */
-.dusus-b{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accent-soft, rgba(16,185,129,.12));color:var(--accent);white-space:nowrap}
+.dusus-b{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--accent-soft, rgba(16,185,129,.12));color:var(--accent);white-space:nowrap}
+.dusus-z{display:block;font-weight:400;font-size:.92em;opacity:.85;margin-top:1px}
 .dusus-b s{color:var(--muted);font-weight:500}
 .satis-b{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--bad-soft);color:var(--bad);white-space:nowrap}
 tr.sold td, .card.sold{opacity:.93}
@@ -217,6 +218,23 @@ tr.sold td, .card.sold{opacity:.93}
 tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decoration-color:var(--bad)}
 .c-extra{margin:-4px 0 8px}
 #range .btn.kacan-btn.active{background:var(--bad);border-color:var(--bad);color:#fff}
+
+#bdlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);color:var(--ink)}
+#bdlg::backdrop{background:rgba(0,0,0,.45)}
+.bd{padding:18px 20px}
+.bd h3{margin:0 0 6px;font-size:19px}
+.bd-alt{margin:0 0 14px;color:var(--muted);font-size:14px}
+.bd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.bd-grid label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.bd-grid input,.bd-grid select{width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+.bd-checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;font-size:14px}
+.bd-ozet{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--muted)}
+.bd-kod{margin-top:10px;font-size:13px}
+.bd-kod code{display:block;margin:6px 0;padding:6px 8px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;word-break:break-all}
+.bd-aks{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.bd-aks a.btn{text-decoration:none}
+@media (max-width:560px){.bd{padding:14px}.bd-grid{gap:8px 10px}.bd-grid input,.bd-grid select{padding:7px 8px;font-size:14px}.bd-alt{font-size:13px;margin-bottom:10px}}
+@media (max-width:340px){.bd-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -245,6 +263,7 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
     <div><label>KM (en çok)</label><input type="number" id="f-kmmax" placeholder="150000"></div>
     <div><label>% Ucuz (en az)</label><input type="number" id="f-umin" placeholder="15"></div>
     <div><button class="btn ghost" id="f-reset" style="width:100%">Filtreleri temizle</button></div>
+    <div class="bildirim-kutu" hidden><button class="btn bildirim-btn" type="button" style="width:100%">🔔 Bu filtreyle bildirim al</button></div>
     <div class="checks">
       <label><input type="checkbox" id="c-agir"> Ağır hasarlı olmasın</label>
       <label><input type="checkbox" id="c-deg"> Değişen parça olmasın</label>
@@ -253,6 +272,7 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
   </section>
   <div class="mbar" id="mbar" hidden>
     <button class="btn ghost" id="ftoggle" type="button">Filtrele</button>
+    <button class="btn bildirim-btn" type="button" hidden aria-label="Bildirim al">🔔</button>
     <button class="btn ghost sharebtn" type="button" id="share2" aria-label="Bağlantıyı paylaş">Paylaş</button>
     <select id="msort" aria-label="Sırala">
       <option value="ucuz:-1">Sırala: En ucuz (% Ucuz)</option>
@@ -278,6 +298,35 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
   <div class="note" id="note"></div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="bdlg" aria-labelledby="bdlg-h">
+  <form method="dialog" class="bd">
+    <h3 id="bdlg-h">🔔 Telegram'dan bildirim al</h3>
+    <p class="bd-alt">Bu filtreye uyan kelepir ve fiyatı düşen ilanlar siteye düştüğü anda Telegram'dan size gelsin. <b>Premium üyelere özeldir.</b></p>
+    <div class="bd-grid">
+      <label>Marka<select id="b-marka"></select></label>
+      <label>Model (isteğe bağlı)<input type="text" id="b-model" placeholder="örn. egea"></label>
+      <label>İl<select id="b-il"></select></label>
+      <label>% Ucuz (en az)<input type="number" id="b-umin" min="0" max="90" placeholder="15"></label>
+      <label>Fiyat en az (TL)<input type="number" id="b-fmin" min="0" step="10000" placeholder="300000"></label>
+      <label>Fiyat en çok (TL)<input type="number" id="b-fmax" min="0" step="10000" placeholder="900000"></label>
+      <label>Yıl (en az)<input type="number" id="b-yil" min="1980" max="2100" placeholder="2015"></label>
+      <label>KM (en çok)<input type="number" id="b-km" min="0" step="1000" placeholder="150000"></label>
+      <label>Boyalı + değişen parça<select id="b-boya"><option value="">Farketmez</option><option value="0">Hiç olmasın</option><option value="1">En fazla 1</option><option value="2">En fazla 2</option><option value="3">En fazla 3</option><option value="4">En fazla 4</option><option value="5">En fazla 5</option><option value="7">En fazla 7</option></select></label>
+      <label>Ne zaman haber verilsin?<select id="b-tur"><option value="">Yeni + fiyatı düşen</option><option value="t1">Yalnız yeni kelepir</option><option value="t2">Yalnız fiyatı düşen</option></select></label>
+    </div>
+    <div class="bd-checks">
+      <label><input type="checkbox" id="b-agir" checked> Ağır hasar kayıtlı olmasın</label>
+      <label><input type="checkbox" id="b-kaput" checked> Motor kaputu işlemli olmasın</label>
+      <label><input type="checkbox" id="b-deg"> Değişen parça olmasın</label>
+    </div>
+    <div class="bd-ozet" id="b-ozet"></div>
+    <div class="bd-kod" id="b-kodkutu" hidden>Filtreniz uzun olduğu için bağlantıya sığmadı. Bot açılınca şu kodu gönderin:<code id="b-kod"></code><button class="btn ghost" type="button" id="b-kopya">Kodu kopyala</button></div>
+    <div class="bd-aks">
+      <button class="btn ghost" value="iptal">Vazgeç</button>
+      <a class="btn" id="b-ac" target="_blank" rel="noopener">Telegram'da aç</a>
+    </div>
+  </form>
+</dialog>
 </main>
 <footer class="foot">Bu sitede ilan yayınlanmaz; her ilan, ilgili ilan sitesindeki sayfasına bağlanır. Listelenen fiyat ve bilgiler bilgilendirme amaçlıdır, satın almadan önce ilan sayfasından doğrulayın. Bu site, ilan sitelerinden herhangi biriyle bağlantılı değildir.</footer>
 
@@ -484,7 +533,7 @@ function toRow(x){
   return { fiyat: num(x.fiyat), yil: num(x.yil), km: num(x.km), brand: car.brand, model: car.model, auto: car.auto,
     tarih, url: x.url || "", il: x.il || "", ilce: x.ilce || "", agir: !!x.agir,
     boyali: x.boyali || [], degisen: x.degisen || [], lokal: x.lokal || [], ucuz: num(x.ucuz), ort: x.ort || "",
-    dusus: x.dusus && num(x.dusus.eski) != null ? { eski: num(x.dusus.eski), zaman: zamanOku(x.dusus.zaman) } : null,
+    dusus: x.dusus && num(x.dusus.eski) != null ? { eski: num(x.dusus.eski), zaman: zamanOku(x.dusus.zaman), onceki: zamanOku(x.dusus.onceki) } : null,
     satis: num(x.satis_saat), kalkis: zamanOku(x.kalkis), sold: x.satis_saat !== undefined };
 }
 function zamanOku(t){
@@ -501,10 +550,22 @@ function fmtSure(h){
   return (h / 24).toFixed(1).replace(".", ",").replace(",0", "") + " günde";
 }
 const kisaZaman = d => d ? d.toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+/* Fiyatın düştüğü zaman aralığı: önceki fiyatla son görüldüğü an – yeni fiyatın görüldüğü an */
+function zamanAraligi(bas, son){
+  const tarihe = t => t instanceof Date ? t : zamanOku(t);
+  const a = tarihe(bas), b = tarihe(son);
+  if (!b) return "";
+  const p = n => String(n).padStart(2, "0");
+  const g = d => `${p(d.getDate())}.${p(d.getMonth() + 1)}`, s = d => `${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (!a) return `${g(b)} ${s(b)} öncesinde`;
+  if (g(a) === g(b) && a.getFullYear() === b.getFullYear()) return `${g(a)} ${s(a)}–${s(b)} arası`;
+  return `${g(a)} ${s(a)} – ${g(b)} ${s(b)} arası`;
+}
 function dususBadge(r){
   if (!r.dusus) return "";
   const y = dususYuzde(r);
-  return `<span class="dusus-b" title="Fiyatın düştüğü an: ${esc(kisaZaman(r.dusus.zaman))}">📉 <s>${fmtTL(r.dusus.eski)}</s> → ${fmtTL(r.fiyat)}${y != null ? " (-%" + y.toFixed(1).replace(".", ",") + ")" : ""}</span>`;
+  const aralik = zamanAraligi(r.dusus.onceki, r.dusus.zaman);
+  return `<span class="dusus-b" title="Fiyat bu zaman aralığında düştü (program ilanı bu iki an arasında görmedi)">📉 <s>${fmtTL(r.dusus.eski)}</s> → ${fmtTL(r.fiyat)}${y != null ? " (-%" + y.toFixed(1).replace(".", ",") + ")" : ""}${aralik ? `<small class="dusus-z">🕒 ${esc(aralik)}</small>` : ""}</span>`;
 }
 function satisBadge(r){
   return r.sold ? `<span class="satis-b" title="Yayından kalktığı an: ${esc(kisaZaman(r.kalkis))}">⏱ Sitede yayınlandıktan ${fmtSure(r.satis)} satıldı</span>` : "";
@@ -517,6 +578,8 @@ async function loadData(){
     state.rows = (d.ilanlar || []).map(toRow);
     state.kacan = (d.kacanlar || []).map(x => toRow(Object.assign({ satis_saat: null }, x)));
     state.updated = d.guncelleme ? new Date(d.guncelleme) : null;
+    state.bot = typeof d.bildirim_bot === "string" && /^\w{3,40}$/.test(d.bildirim_bot) ? d.bildirim_bot : null;
+    if (typeof bildirimGoster === "function") bildirimGoster();
     refreshAll();
   } catch (e) {
     if (!state.rows.length) { setStatus("Veriler yüklenemedi"); $("tablewrap").innerHTML = '<div class="empty"><h2>İlanlar şu an yüklenemiyor</h2>Lütfen biraz sonra tekrar deneyin.</div>'; }
@@ -701,6 +764,72 @@ $("site-adi").textContent = SITE_ADI;
 loadData();
 setInterval(loadData, 5 * 60 * 1000);
 
+
+/* ---------- Premium Telegram bildirimi: filtreyi bota kod olarak gönderir ---------- */
+const TR_HARF = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "Ç": "c", "Ğ": "g", "İ": "i", "I": "i", "Ö": "o", "Ş": "s", "Ü": "u", "â": "a", "î": "i", "û": "u" };
+const kisaKod = t => String(t || "").replace(/[çğıöşüÇĞİIÖŞÜâîû]/g, h => TR_HARF[h]).toLowerCase().replace(/[^a-z0-9]/g, "");
+function bildirimKodu(){
+  const v = id => $(id).value.trim(), n = id => { const x = parseFloat(v(id)); return isFinite(x) && x >= 0 ? x : null; };
+  const p = [];
+  if (n("b-umin") != null) p.push("u" + Math.round(n("b-umin")));
+  if (v("b-boya") !== "") p.push("b" + v("b-boya"));
+  if ($("b-agir").checked) p.push("a");
+  if ($("b-kaput").checked) p.push("k");
+  if ($("b-deg").checked) p.push("d");
+  const fmin = n("b-fmin"), fmax = n("b-fmax");
+  if (fmin || fmax) p.push("p" + (fmin ? Math.round(fmin / 1000) : "") + "-" + (fmax ? Math.round(fmax / 1000) : ""));
+  if (n("b-yil")) p.push("y" + Math.round(n("b-yil")));
+  if (n("b-km")) p.push("km" + Math.round(n("b-km") / 1000));
+  if (kisaKod(v("b-il"))) p.push("i" + kisaKod(v("b-il")));
+  if (kisaKod(v("b-marka"))) p.push("m" + kisaKod(v("b-marka")));
+  if (kisaKod(v("b-model"))) p.push("o" + kisaKod(v("b-model")));
+  if (v("b-tur")) p.push(v("b-tur"));
+  return p.join("_") || "u0";
+}
+function bildirimOzeti(){
+  const v = id => $(id).value.trim(), p = [];
+  if (v("b-marka") || v("b-model")) p.push([v("b-marka"), v("b-model")].filter(Boolean).join(" "));
+  if (v("b-il")) p.push(v("b-il"));
+  if (v("b-fmin") && v("b-fmax")) p.push(fmtTL(+v("b-fmin")) + " – " + fmtTL(+v("b-fmax")));
+  else if (v("b-fmax")) p.push("en çok " + fmtTL(+v("b-fmax")));
+  else if (v("b-fmin")) p.push("en az " + fmtTL(+v("b-fmin")));
+  if (v("b-yil")) p.push(v("b-yil") + " ve üzeri");
+  if (v("b-km")) p.push("en çok " + nf.format(+v("b-km")) + " km");
+  if (v("b-umin")) p.push("en az %" + v("b-umin") + " ucuz");
+  if (v("b-boya") !== "") p.push(v("b-boya") === "0" ? "boya/değişen yok" : "en fazla " + v("b-boya") + " boyalı/değişen");
+  if ($("b-agir").checked) p.push("ağır hasarsız");
+  if ($("b-kaput").checked) p.push("kaput işlemsiz");
+  if ($("b-deg").checked) p.push("değişensiz");
+  p.push($("b-tur").selectedOptions[0].textContent.toLowerCase());
+  return p.join(" · ");
+}
+function bildirimGuncelle(){
+  const kod = bildirimKodu(), bot = state.bot;
+  $("b-ozet").textContent = "Filtreniz: " + bildirimOzeti();
+  const sigar = kod.length <= 64;
+  $("b-ac").href = "https://t.me/" + encodeURIComponent(bot) + (sigar ? "?start=" + kod : "");
+  $("b-kodkutu").hidden = sigar; $("b-kod").textContent = "/filtre " + kod;
+}
+function bildirimAc(){
+  const sec = (hedef, kaynak) => { $(hedef).innerHTML = $(kaynak).innerHTML; $(hedef).value = $(kaynak).value; };
+  sec("b-marka", "f-brand"); sec("b-il", "f-il");
+  $("b-model").value = $("f-q").value && !$("f-brand").value ? $("f-q").value : "";
+  $("b-fmax").value = $("f-fmax").value; $("b-yil").value = $("f-yilmin").value; $("b-km").value = $("f-kmmax").value;
+  $("b-umin").value = $("f-umin").value || "10";
+  $("b-boya").value = $("c-temiz").checked ? "0" : "";
+  $("b-deg").checked = $("c-deg").checked; if ($("c-agir").checked) $("b-agir").checked = true;
+  $("b-tur").value = state.range === "dusus" ? "t2" : "";
+  bildirimGuncelle();
+  $("bdlg").showModal();
+}
+document.querySelectorAll(".bildirim-btn").forEach(b => b.onclick = bildirimAc);
+$("bdlg").addEventListener("input", bildirimGuncelle); $("bdlg").addEventListener("change", bildirimGuncelle);
+$("b-ac").addEventListener("click", () => setTimeout(() => $("bdlg").close(), 300));
+$("b-kopya").onclick = () => { try { navigator.clipboard.writeText($("b-kod").textContent); $("b-kopya").textContent = "Kopyalandı ✓"; } catch (e) {} };
+function bildirimGoster(){
+  const var_ = !!state.bot;
+  document.querySelectorAll(".bildirim-btn").forEach(b => { if (b.closest(".bildirim-kutu")) b.closest(".bildirim-kutu").hidden = !var_; else b.hidden = !var_; });
+}
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b15e928a54be4ea8ae3ef6f5782fb395"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
