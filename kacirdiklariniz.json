@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-13T23:04:01",
+ "guncelleme": "2026-12-14T10:40:56",
  "ilanlar": [
   {
    "marka": "renault",
@@ -12,6 +12,54 @@
    "ucuz": 14.6,
    "sure_saat": 1.35,
    "kalkis": "2026-12-13 22:57:14"
+  },
+  {
+   "marka": "renault",
+   "model": "clio-1.0-tce-joy_otomatik",
+   "ad": "Renault Clio 1.0 TCE Joy Otomatik",
+   "yil": 2022,
+   "km": 148000,
+   "fiyat": 835000,
+   "il": "İstanbul",
+   "ucuz": 19.1,
+   "sure_saat": 6.96,
+   "kalkis": "2026-12-13 03:13:45"
+  },
+  {
+   "marka": "arazi",
+   "model": "suv-pickup-ford-puma-1.0-ecoboost-style_otomatik",
+   "ad": "Arazi Suv Pickup Ford Puma 1.0 ECOBOOST Style Otomatik",
+   "yil": 2024,
+   "km": 78500,
+   "fiyat": 1050000,
+   "il": "Samsun",
+   "ucuz": 19.0,
+   "sure_saat": 8.94,
+   "kalkis": "2026-12-13 03:30:39"
+  },
+  {
+   "marka": "fiat",
+   "model": "egea-1.4-fire-easy",
+   "ad": "Fiat Egea 1.4 Fire Easy",
+   "yil": 2019,
+   "km": 189000,
+   "fiyat": 600000,
+   "il": "Diyarbakır",
+   "ucuz": 14.8,
+   "sure_saat": 10.12,
+   "kalkis": "2026-12-13 04:41:37"
+  },
+  {
+   "marka": "volkswagen",
+   "model": "polo-1.0-tsi-comfortline_otomatik",
+   "ad": "Volkswagen Polo 1.0 TSI Comfortline Otomatik",
+   "yil": 2020,
+   "km": 38000,
+   "fiyat": 1200000,
+   "il": "Adana",
+   "ucuz": 10.7,
+   "sure_saat": 10.51,
+   "kalkis": "2026-12-13 05:04:41"
   },
   {
    "marka": "ford",
