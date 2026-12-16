@@ -32,24 +32,32 @@
 <meta name="twitter:title" content="Kelepir Arabalar – Piyasadan ucuz ikinci el araçlar">
 <meta name="twitter:description" content="Piyasa ortalamasının altındaki ikinci el araç ilanları. En ucuzları ilk görün.">
 <meta name="twitter:image" content="https://kelepirarabalar.com/og-image.jpg">
+<script>try{var t=localStorage.getItem("kelepir_tema");if(t==="koyu"||t==="acik")document.documentElement.dataset.tema=t;}catch(e){}</script>
 <style>
 :root{
   --bg:#f5f4f0; --card:#ffffff; --ink:#1d1d1b; --muted:#6b6a64; --line:#e4e2da;
   --accent:#0f6b5c; --accent-soft:#dff0ec; --warn:#c25e00; --warn-soft:#fde6cc; --c-chg:#ff4d52; --c-paint:#3d8bff; --c-local:#ff9a3c; --part:#d8d8d8; --part-line:#b9b6aa; --sil:#f1f1f1;
   --bad:#b3261e; --bad-soft:#fbe3e1; --info:#1e5fa8; --info-soft:#e0ecf9; --good:#1a7a3c; --good-soft:#dff3e5;
+  --secim-bg:#fdf3d6; --secim-ink:#6b4a00; --secim-line:#e3b23c; --auto-bg:#e3f1ec; --auto-ink:#0f6b5c; --on-accent:#fff; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#161614; --card:#201f1d; --ink:#ecebe6; --muted:#9a988f; --line:#33322e;
+/* Gece modu: ziyaretçi seçtiyse data-tema="koyu"/"acik"; seçmediyse telefonun/bilgisayarın ayarı */
+:root[data-tema="koyu"]{ --bg:#161614; --card:#201f1d; --ink:#ecebe6; --muted:#9a988f; --line:#33322e;
     --accent:#5cc4b0; --accent-soft:#1d3a34; --warn:#f5a04a; --warn-soft:#41290f; --c-chg:#f0645a; --c-paint:#5b9bf5; --c-local:#f5973a; --part:#4a4843; --part-line:#55524b; --sil:#2b2a27;
-    --bad:#f08a82; --bad-soft:#40201e; --info:#8bb9ec; --info-soft:#1b2d44; --good:#7fd69b; --good-soft:#1b3324; }
+    --bad:#f08a82; --bad-soft:#40201e; --info:#8bb9ec; --info-soft:#1b2d44; --good:#7fd69b; --good-soft:#1b3324; --secim-bg:#3a2f12; --secim-ink:#f3d27a; --secim-line:#8a6d1f; --auto-bg:#12342b; --auto-ink:#52e08e; --on-accent:#06201a; color-scheme:dark; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="acik"]){ --bg:#161614; --card:#201f1d; --ink:#ecebe6; --muted:#9a988f; --line:#33322e;
+    --accent:#5cc4b0; --accent-soft:#1d3a34; --warn:#f5a04a; --warn-soft:#41290f; --c-chg:#f0645a; --c-paint:#5b9bf5; --c-local:#f5973a; --part:#4a4843; --part-line:#55524b; --sil:#2b2a27;
+    --bad:#f08a82; --bad-soft:#40201e; --info:#8bb9ec; --info-soft:#1b2d44; --good:#7fd69b; --good-soft:#1b3324; --secim-bg:#3a2f12; --secim-ink:#f3d27a; --secim-line:#8a6d1f; --auto-bg:#12342b; --auto-ink:#52e08e; --on-accent:#06201a; color-scheme:dark; }
 }
+.tema-btn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tema-btn:hover{border-color:var(--accent)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 header{padding:20px 24px 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto}
 h1{font-size:22px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
 button,select,input{font:inherit;color:inherit}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{background:var(--card)}
@@ -87,16 +95,32 @@ td.title a:hover{color:var(--accent);text-decoration:underline}
 .b-bad{background:var(--bad-soft);color:var(--bad)}
 .b-info{background:var(--info-soft);color:var(--info)}
 .b-gray{background:var(--line);color:var(--muted)}
-.b-auto{background:#e3f1ec;color:#0f6b5c}@media (prefers-color-scheme:dark){.b-auto{background:#12342b;color:#52e08e}}
+.b-auto{background:var(--auto-bg);color:var(--auto-ink)}
 tr.detail td{background:var(--bg);padding:14px 18px}
 .detail .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .detail h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .detail .none{color:var(--muted);font-size:13px}
 .detail a.go{display:inline-block;margin-top:10px;color:var(--accent);font-weight:600}
-.range{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.range .btn{padding:7px 14px;font-weight:600}
-.range .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.range .btn small{opacity:.75;font-weight:500;margin-left:4px}
+.nav{margin:0 0 14px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--line);padding:4px;border-radius:12px}
+.views2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.views2:has(.alarm-btn[hidden]){grid-template-columns:minmax(0,1fr)}
+.vbtn{border:1px solid transparent;background:transparent;border-radius:9px;padding:9px 8px;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbtn[hidden]{display:none}
+.vbtn small{font-weight:500;margin-left:6px;color:var(--muted)}
+.views .vbtn:hover{background:var(--card)}
+.views .vbtn.active{background:var(--card);border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.views2 .vbtn{border-color:var(--line);background:var(--card)}
+.views2 .secim-btn.active{background:var(--secim-bg);border-color:var(--secim-line);color:var(--secim-ink)}
+.views2 .secim-btn.active small{color:var(--secim-ink)}
+.views2 .alarm-btn{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tools{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.tools select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.tools #f-range{font-weight:600}
+.tools .btn{padding:8px 14px}
+.tools .sharebtn{margin-left:auto}
+#ftoggle{display:none}
+
 .carwrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
 .carsvg{width:280px;flex:none;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.07))}
 .carsvg .sil{fill:var(--sil);stroke:var(--card);stroke-width:3;stroke-linejoin:round}
@@ -135,8 +159,7 @@ tr.detail td{background:var(--bg);padding:14px 18px}
 .fav:focus-visible{outline:2px solid var(--accent)}
 th.favth,td.favtd{width:78px;padding-left:10px;padding-right:0;cursor:default}
 .c-top .fav{flex:none;margin:-6px -2px 0 -8px;font-size:23px}
-.range .fav-btn small{margin-left:5px}
-.range .sharebtn{margin-left:auto}
+
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1d1d1b;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -156,7 +179,6 @@ td.favtd{white-space:nowrap}
 .focus-miss{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--warn-soft);border:1px solid var(--warn);border-radius:14px;padding:14px 16px;color:var(--ink)}
 .focus-miss .btn{padding:8px 14px}
 #focus[hidden]{display:none}
-.mbar{display:none}
 .cards{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;margin-bottom:10px;cursor:pointer}
 .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -182,13 +204,12 @@ td.favtd{white-space:nowrap}
   .tbl{display:none}
   .cards{display:block}
   .tablewrap{background:none;border:0;overflow:visible;border-radius:0}
-  .mbar:not([hidden]){display:flex;gap:8px;margin-bottom:10px}
-  .mbar .btn{flex:none;padding:9px 12px}
-  .mbar select{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
   #filters:not(.open){display:none}
-  .range{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  .range .btn{flex:none;white-space:nowrap}
-  .range .sharebtn{display:none}
+  #ftoggle{display:inline-flex}
+  .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .tools select{width:100%;min-width:0}
+  .tools .btn{padding:8px 12px}
+  .tools .sharebtn{margin-left:0}
   .more{padding:6px 0 14px}
 }
 @media (max-width:600px){
@@ -196,7 +217,9 @@ td.favtd{white-space:nowrap}
   .stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px 12px}.stat b{font-size:17px}
   .filters{grid-template-columns:1fr 1fr;padding:12px}
   .filters > div:first-child{grid-column:1/-1}
-  .range .btn{padding:7px 10px;font-size:13px}
+  .vbtn{font-size:13px;padding:8px 4px}
+  .views .vbtn{white-space:normal;line-height:1.25;font-size:12.5px;padding:7px 3px}
+  .views .vbtn small{display:block;margin:2px 0 0;font-size:11.5px}
 }
 .foot{max-width:1400px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12.5px}
 .empty{padding:50px 20px;text-align:center;color:var(--muted)}
@@ -208,7 +231,7 @@ td.favtd{white-space:nowrap}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #status{font-size:13px;color:var(--muted)}
 select#src{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-/* ---------- Fiyatı düşenler / Kaçırdıklarınız ---------- */
+/* ---------- Fiyatı düşenler / Satılanlar ---------- */
 .dusus-b{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--accent-soft, rgba(16,185,129,.12));color:var(--accent);white-space:nowrap}
 .dusus-z{display:block;font-weight:400;font-size:.92em;opacity:.85;margin-top:1px}
 .dusus-b s{color:var(--muted);font-weight:500}
@@ -217,7 +240,7 @@ tr.sold td, .card.sold{opacity:.93}
 .card.sold{border-left:4px solid var(--bad)}
 tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decoration-color:var(--bad)}
 .c-extra{margin:-4px 0 8px}
-#range .btn.kacan-btn.active{background:var(--bad);border-color:var(--bad);color:#fff}
+#range .vbtn.kacan-btn.active{color:var(--bad)}
 
 #bdlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:620px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);color:var(--ink)}
 #bdlg::backdrop{background:rgba(0,0,0,.45)}
@@ -243,6 +266,7 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
     <h1 id="site-adi">Kelepir Arabalar</h1>
     <div class="sub" id="status">Yükleniyor…</div>
   </div>
+  <button class="tema-btn" id="tema" type="button" aria-label="Gece/gündüz modu">🌙 Gece</button>
 </header>
 <main>
 <section class="hero" aria-live="polite">
@@ -253,7 +277,39 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
   </div>
 </section>
   <div class="focus" id="focus" hidden></div>
-  <section class="stats" id="stats" hidden></section>
+  <nav class="nav" id="range" hidden aria-label="İlan listeleri">
+    <div class="views" role="tablist">
+      <button class="vbtn" type="button" data-v="kelepir" role="tab">🚗 Kelepirler<small></small></button>
+      <button class="vbtn" type="button" data-v="dusus" role="tab">📉 Fiyatı düşenler<small></small></button>
+      <button class="vbtn kacan-btn" type="button" data-v="kacan" role="tab" title="Bu sitede yayınlandıktan sonra satılan ilanlar">🔥 Satılanlar<small></small></button>
+    </div>
+    <div class="views2">
+      <button class="vbtn secim-btn" type="button" data-v="secim" role="tab" title="En çok 150.000 km; hatasız ve %10'dan fazla ucuz ya da en fazla 3 boyalı/değişen parçalı ve %15'ten fazla ucuz ilanlar">⭐ Favoriler<small></small></button>
+      <button class="vbtn alarm-btn bildirim-btn" type="button" hidden>🔔 Alarm Kur</button>
+    </div>
+    <div class="tools">
+      <select id="f-range" aria-label="Tarih aralığı">
+        <option value="today">📅 Bugün</option>
+        <option value="d2">📅 Son 2 gün</option>
+        <option value="d3">📅 Son 3 gün</option>
+        <option value="week">📅 Bu hafta</option>
+        <option value="all">📅 Tümü</option>
+        <option value="fav">♥ Favorileriniz</option>
+      </select>
+      <button class="btn ghost" id="ftoggle" type="button">Filtrele</button>
+      <select id="msort" aria-label="Sırala">
+        <option value="ucuz:-1">Sırala: En ucuz (% Ucuz)</option>
+        <option value="fiyat:1">Fiyat: Düşükten yükseğe</option>
+        <option value="fiyat:-1">Fiyat: Yüksekten düşüğe</option>
+        <option value="yil:-1">Yıl: Yeniden eskiye</option>
+        <option value="km:1">KM: Azdan çoğa</option>
+        <option value="tarih:-1">Tarih: En yeni</option>
+        <option value="dusus:-1">Fiyat düşüşü: En çok</option>
+        <option value="satis:1">Satış süresi: En hızlı</option>
+      </select>
+      <button class="btn ghost sharebtn" type="button" id="share1" title="Bu süzgeçlerle sayfa bağlantısını paylaş">Paylaş</button>
+    </div>
+  </nav>
   <section class="filters" id="filters" hidden>
     <div><label>Ara (marka, model, il)</label><input type="text" id="f-q" placeholder="örn. passat, İstanbul"></div>
     <div><label>Marka</label><select id="f-brand"></select></div>
@@ -263,37 +319,12 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
     <div><label>KM (en çok)</label><input type="number" id="f-kmmax" placeholder="150000"></div>
     <div><label>% Ucuz (en az)</label><input type="number" id="f-umin" placeholder="15"></div>
     <div><button class="btn ghost" id="f-reset" style="width:100%">Filtreleri temizle</button></div>
-    <div class="bildirim-kutu" hidden><button class="btn bildirim-btn" type="button" style="width:100%">🔔 Bu filtreyle bildirim al</button></div>
     <div class="checks">
-      <label><input type="checkbox" id="c-agir"> Ağır hasarlı olmasın</label>
       <label><input type="checkbox" id="c-deg"> Değişen parça olmasın</label>
       <label><input type="checkbox" id="c-temiz"> Sadece tamamen temiz (boya/değişen yok)</label>
     </div>
   </section>
-  <div class="mbar" id="mbar" hidden>
-    <button class="btn ghost" id="ftoggle" type="button">Filtrele</button>
-    <button class="btn bildirim-btn" type="button" hidden aria-label="Bildirim al">🔔</button>
-    <button class="btn ghost sharebtn" type="button" id="share2" aria-label="Bağlantıyı paylaş">Paylaş</button>
-    <select id="msort" aria-label="Sırala">
-      <option value="ucuz:-1">Sırala: En ucuz (% Ucuz)</option>
-      <option value="fiyat:1">Fiyat: Düşükten yükseğe</option>
-      <option value="fiyat:-1">Fiyat: Yüksekten düşüğe</option>
-      <option value="yil:-1">Yıl: Yeniden eskiye</option>
-      <option value="km:1">KM: Azdan çoğa</option>
-      <option value="tarih:-1">Tarih: En yeni</option>
-    </select>
-  </div>
-  <div class="range" id="range" hidden>
-    <button class="btn ghost" data-r="today">Bugün<small></small></button>
-    <button class="btn ghost" data-r="d2">Son 2 gün<small></small></button>
-    <button class="btn ghost" data-r="d3">Son 3 gün<small></small></button>
-    <button class="btn ghost" data-r="week">Bu hafta<small></small></button>
-    <button class="btn ghost" data-r="all">Tümü<small></small></button>
-    <button class="btn ghost" data-r="dusus" title="Son 7 günde fiyatı düşen ilanlar">📉 Fiyatı düşenler<small></small></button>
-    <button class="btn ghost kacan-btn" data-r="kacan" title="Bu sitede yayınlandıktan sonra satılan ilanlar (son 7 gün)">🔥 Kaçırdıklarınız<small></small></button>
-    <button class="btn ghost fav-btn" data-r="fav">♥ Favoriler<small></small></button>
-    <button class="btn ghost sharebtn" type="button" id="share1" title="Bu süzgeçlerle sayfa bağlantısını paylaş">Bağlantıyı paylaş</button>
-  </div>
+  <section class="stats" id="stats" hidden></section>
   <div class="tablewrap" id="tablewrap"></div>
   <div class="note" id="note"></div>
 
@@ -315,7 +346,6 @@ tr.sold td.title a, .card.sold .c-name a{text-decoration:line-through;text-decor
       <label>Ne zaman haber verilsin?<select id="b-tur"><option value="">Yeni + fiyatı düşen</option><option value="t1">Yalnız yeni kelepir</option><option value="t2">Yalnız fiyatı düşen</option></select></label>
     </div>
     <div class="bd-checks">
-      <label><input type="checkbox" id="b-agir" checked> Ağır hasar kayıtlı olmasın</label>
       <label><input type="checkbox" id="b-kaput" checked> Motor kaputu işlemli olmasın</label>
       <label><input type="checkbox" id="b-deg"> Değişen parça olmasın</label>
     </div>
@@ -360,11 +390,32 @@ function vitesBadge(r){
 }
 /* ---------- Süzme + sıralama ---------- */
 function dayStart(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
-function inRange(r, mode){
-  if (mode === "all" || mode === "kacan") return true;
+/* Liste (görünüm): kelepir | dusus | kacan | secim — tarih aralığı: today | d2 | d3 | week | all | fav */
+const VIEWS = ["kelepir", "dusus", "kacan", "secim"];
+const RANGES = ["today", "d2", "d3", "week", "all", "fav"];
+function parcaSayisi(r){ return r.boyali.length + r.lokal.length + r.degisen.length; }
+/* Favoriler (seçki): en çok 150.000 km; hatasız ve %10'dan fazla ucuz, ya da en fazla 3 boyalı/değişen parçalı ve %15'ten fazla ucuz */
+const SECIM_KM_EN_COK = 150000;
+function secimMi(r){
+  if (r.agir || r.ucuz == null || r.km == null || r.km > SECIM_KM_EN_COK) return false;
+  const p = parcaSayisi(r);
+  return (p === 0 && r.ucuz > 10) || (p <= 3 && r.ucuz > 15);
+}
+function inView(r, view){
+  if (view === "dusus") return !!r.dusus;
+  if (view === "secim") return secimMi(r);
+  return true;   // kelepir ve kacan: listenin tamamı
+}
+function gorunumTarihi(r, view){
+  if (view === "dusus") return r.dusus && r.dusus.zaman;   // fiyatın düştüğü gün
+  if (view === "kacan") return r.kalkis;                    // satıldığı gün
+  return guncelTarih(r);   // fiyatı bugün düşen ilan 'Bugün'de de görünür
+}
+function inRange(r, mode, view){
+  view = view || state.view;
+  if (mode === "all") return true;
   if (mode === "fav") return isFav(r);
-  if (mode === "dusus") return !!r.dusus;
-  const t = guncelTarih(r);   // fiyatı bugün düşen ilan 'Bugün' sekmesinde de görünür
+  const t = gorunumTarihi(r, view);
   if (!t) return false;
   const today = dayStart(new Date()), d = dayStart(t);
   if (mode === "today") return +d === +today;
@@ -379,9 +430,9 @@ function filtered(rows){
   const q = trLower($("f-q").value.trim());
   const brand = $("f-brand").value, il = $("f-il").value;
   const yilmin = num($("f-yilmin").value), fmax = num($("f-fmax").value), kmmax = num($("f-kmmax").value), umin = num($("f-umin").value);
-  const cA = $("c-agir").checked, cD = $("c-deg").checked, cT = $("c-temiz").checked;
+  const cD = $("c-deg").checked, cT = $("c-temiz").checked;
   return rows.filter(r => {
-    if (!inRange(r, state.range)) return false;
+    if (!inView(r, state.view) || !inRange(r, state.range)) return false;
     if (q && !trLower([r.brand, r.model, r.il, r.ilce].join(" ")).includes(q)) return false;
     if (brand && r.brand !== brand) return false;
     if (il && r.il !== il) return false;
@@ -389,7 +440,6 @@ function filtered(rows){
     if (fmax != null && (r.fiyat == null || r.fiyat > fmax)) return false;
     if (kmmax != null && (r.km == null || r.km > kmmax)) return false;
     if (umin != null && (r.ucuz == null || r.ucuz < umin)) return false;
-    if (cA && r.agir) return false;
     if (cD && r.degisen.length) return false;
     if (cT && (r.agir || r.degisen.length || r.boyali.length || r.lokal.length)) return false;
     return true;
@@ -476,7 +526,7 @@ function detailHtml(r){
 
 const SITE_ADI = "Kelepir Arabalar";
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
-const state = { rows: [], kacan: [], range: "today", sort: { key: "ucuz", dir: -1 }, limit: 100, open: new Set(), updated: null, hashApplied: false, focusId: null };
+const state = { rows: [], kacan: [], view: "kelepir", range: "today", sort: { key: "ucuz", dir: -1 }, limit: 100, open: new Set(), updated: null, hashApplied: false, focusId: null };
 /* ---------- Favoriler (bu cihazın tarayıcısında saklanır) ---------- */
 const FAV_KEY = "kelepir_favoriler";
 let favMem = [];
@@ -492,13 +542,14 @@ const favBtn = r => `<button class="fav${isFav(r) ? " on" : ""}" type="button" d
 
 /* ---------- Paylaşılabilir bağlantı (süzgeçler adres çubuğuna yazılır) ---------- */
 const HF = { q: "f-q", marka: "f-brand", il: "f-il", yil: "f-yilmin", fiyat: "f-fmax", km: "f-kmmax", ucuz: "f-umin" };
-const HC = { agir: "c-agir", deg: "c-deg", temiz: "c-temiz" };
+const HC = { deg: "c-deg", temiz: "c-temiz" };
 const SORT_KEYS = ["ucuz", "fiyat", "yil", "km", "tarih", "arac", "konum", "hasar", "dusus", "satis"];
 function hashString(withFocus){
   const p = new URLSearchParams();
   for (const [k, id] of Object.entries(HF)) { const v = $(id).value.trim(); if (v) p.set(k, v); }
   for (const [k, id] of Object.entries(HC)) if ($(id).checked) p.set(k, "1");
-  if (["d2", "d3", "week", "all", "dusus", "kacan"].includes(state.range)) p.set("r", state.range);  // varsayılan "bugün" ve kişisel favoriler bağlantıya yazılmaz
+  if (state.view !== "kelepir") p.set("v", state.view);
+  if (["d2", "d3", "week", "all"].includes(state.range)) p.set("r", state.range);  // varsayılan "bugün" ve kişisel favoriler bağlantıya yazılmaz
   const s = state.sort.key + ":" + state.sort.dir; if (s !== "ucuz:-1") p.set("s", s);
   if (withFocus && state.focusId) p.set("ilan", state.focusId);
   return p.toString();
@@ -510,9 +561,12 @@ function applyHash(){
   for (const [k, id] of Object.entries(HF)) { const el = $(id); el.value = p.get(k) || ""; }
   for (const [k, id] of Object.entries(HC)) $(id).checked = p.get(k) === "1";
   const fid = p.get("ilan"); state.focusId = fid && /^[\w-]{1,40}$/.test(fid) ? fid : null;
-  const r = p.get("r"); state.range = ["today", "d2", "d3", "week", "all", "dusus", "kacan"].includes(r) ? r : (state.range === "fav" ? "fav" : "today");
+  let r = p.get("r"), v = p.get("v");
+  if (r === "dusus" || r === "kacan") { v = r; r = "all"; }   // eski bağlantılar (#r=dusus) çalışmaya devam etsin
+  state.view = VIEWS.includes(v) ? v : "kelepir";
+  state.range = ["today", "d2", "d3", "week", "all"].includes(r) ? r : (state.range === "fav" ? "fav" : "today");
   // bugüne ait hiç ilan yoksa boş sayfa göstermek yerine tümünü aç (yalnızca ilk açılışta, bağlantıda aralık belirtilmemişse)
-  if (!r && state.range === "today" && !state.hashApplied2) { state.hashApplied2 = true; if (state.rows.length && !state.rows.some(x => inRange(x, "today"))) state.range = "all"; }
+  if (!r && state.range === "today" && !state.hashApplied2) { state.hashApplied2 = true; if (state.rows.length && !gorunumListesi().some(x => inView(x, state.view) && inRange(x, "today"))) state.range = "all"; }
   const s = (p.get("s") || "").split(":");
   state.sort = SORT_KEYS.includes(s[0]) && (s[1] === "1" || s[1] === "-1") ? { key: s[0], dir: +s[1] } : { key: "ucuz", dir: -1 };
 }
@@ -650,17 +704,23 @@ async function shareCar(id){
 function closeFocus(){ state.focusId = null; writeHash(); renderFocus(); }
 
 function render(){
-  const kacanMod = state.range === "kacan";
-  const all = kacanMod ? state.kacan : state.rows;
+  const kacanMod = state.view === "kacan";
+  const all = gorunumListesi();
   if (!state.rows.length && !state.kacan.length) { $("range").hidden = true; $("tablewrap").innerHTML = '<div class="empty"><h2>Henüz ilan yok</h2>Yakında burada olacak.</div>'; return; }
   renderFocus();
   const rows = sorted(filtered(all));
   $("range").hidden = false;
-  document.querySelectorAll("#range .btn[data-r]").forEach(b => {
-    b.classList.toggle("active", b.dataset.r === state.range);
-    b.querySelector("small").textContent = b.dataset.r === "kacan" ? state.kacan.length
-      : state.rows.filter(r => inRange(r, b.dataset.r)).length;
+  document.querySelectorAll("#range .vbtn[data-v]").forEach(b => {   // sayılar: seçili tarih aralığında
+    const v = b.dataset.v;
+    b.classList.toggle("active", v === state.view);
+    b.setAttribute("aria-selected", v === state.view);
+    b.querySelector("small").textContent = gorunumListesi(v).filter(r => inView(r, v) && inRange(r, state.range, v)).length;
   });
+  [...$("f-range").options].forEach(o => {   // tarih menüsü: seçili listede her aralıktaki ilan sayısı
+    const n = all.filter(r => inView(r, state.view) && inRange(r, o.value)).length;
+    o.textContent = o.textContent.replace(/ \(\d+\)$/, "") + ` (${n})`;
+  });
+  $("f-range").value = state.range;
   const prices = rows.map(r => r.fiyat).filter(v => v != null);
   const avg = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : null;
   const best = rows.reduce((m, r) => r.ucuz != null && (m == null || r.ucuz > m) ? r.ucuz : m, null);
@@ -672,7 +732,7 @@ function render(){
     [best != null ? "%" + best : "—", "en yüksek “% ucuz”"]
   ].map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
   const cols = [["arac","İlan"],["yil","Yıl","num"],["km","KM","num"],["fiyat","Fiyat","num"],["ucuz","% Ucuz","num"],["konum","Konum"],["tarih","Tarih"],["hasar","Durum"]];
-  const ekSutun = state.range === "dusus" ? ["dusus", "Fiyat düşüşü"] : kacanMod ? ["satis", "Satış süresi"] : null;
+  const ekSutun = state.view === "dusus" ? ["dusus", "Fiyat düşüşü"] : kacanMod ? ["satis", "Satış süresi"] : null;
   if (ekSutun) cols.splice(5, 0, ekSutun);   // % Ucuz sütunundan sonra
   let h = '<table><thead><tr><th class="favth"></th>' + cols.map(([k, t, c]) =>
     `<th data-k="${k}" class="${c || ""} ${state.sort.key === k ? "on" : ""}">${t}<span class="arr">${state.sort.key === k ? (state.sort.dir > 0 ? "▲" : "▼") : "↕"}</span></th>`).join("") + "</tr></thead><tbody>";
@@ -698,38 +758,48 @@ function render(){
   });
   h += "</tbody></table>";
   h = `<div class="tbl">${h}</div><div class="cards">${cards}</div>`;
-  if (!shown.length && kacanMod) h = `<div class="empty"><h2>Son 7 günde satılan kelepir yok</h2>Bu sitede yayınlandıktan sonra satılan ilanlar burada görünür.</div>`;
-  else if (!shown.length && state.range === "dusus") h = `<div class="empty"><h2>Fiyatı düşen ilan yok</h2>Son 7 günde fiyatı düşen ilanlar burada görünür.</div>`;
+  const tumunuGoster = state.range !== "all" && state.range !== "fav" ? ` <button class="linkbtn" id="range-all" type="button">Tümünü göster</button>` : "";
+  if (!shown.length && state.range === "fav") h = `<div class="empty"><h2>Bu listede favori ilanınız yok</h2>İlanların yanındaki ♡ simgesine dokunarak beğendiğiniz ilanları kaydedebilir, tarih menüsündeki "♥ Favorileriniz" ile görebilirsiniz.</div>`;
+  else if (!shown.length && kacanMod) h = `<div class="empty"><h2>Bu aralıkta satılan kelepir yok</h2>Bu sitede yayınlandıktan sonra satılan ilanlar (son 7 gün) burada görünür.${tumunuGoster}</div>`;
+  else if (!shown.length && state.view === "dusus") h = `<div class="empty"><h2>Bu aralıkta fiyatı düşen ilan yok</h2>Son 7 günde fiyatı düşen ilanlar burada görünür.${tumunuGoster}</div>`;
+  else if (!shown.length && state.view === "secim") h = `<div class="empty"><h2>Bu aralıkta Favoriler'e giren ilan yok</h2>En çok 150.000 km'deki; hatasız ve %10'dan fazla ucuz, ya da en fazla 3 boyalı/değişen parçalı ve %15'ten fazla ucuz ilanlar burada görünür.${tumunuGoster}</div>`;
   else if (!shown.length) h = state.range === "fav" ? `<div class="empty"><h2>Henüz favori ilanınız yok</h2>İlanların yanındaki ♡ simgesine dokunarak beğendiğiniz ilanları buraya kaydedebilirsiniz.</div>` : `<div class="empty"><h2>Sonuç yok</h2>${state.range !== "all" ? "Bu zaman aralığında ilan yok. En yeni ilan tarihi: " + fmtDate(all.reduce((m, r) => r.tarih && (!m || r.tarih > m) ? r.tarih : m, null)) + "." : "Filtrelere uyan ilan bulunamadı."}</div>`;
   if (rows.length > shown.length) h += `<div class="more"><button class="btn ghost" id="more">Daha fazla göster (${rows.length - shown.length} ilan daha)</button></div>`;
-  $("mbar").hidden = false;
   const sv = state.sort.key + ":" + state.sort.dir;
   if ([...$("msort").options].some(o => o.value === sv)) $("msort").value = sv;
   $("tablewrap").innerHTML = h;
   writeHash();
   $("note").textContent = kacanMod
     ? "Bu ilanlar sitede yayınlandıktan sonra satıldı ya da yayından kaldırıldı. Süre, ilanın sitemizde yayınlanmasından ilan sitesinde yayından kalkmasına kadar geçen zamandır."
-    : state.range === "dusus"
-    ? "Son 7 günde fiyatı düşen ilanlar. Fiyatı düşen ilanlar 'Bugün' ve diğer tarih sekmelerinde, fiyatın düştüğü güne göre de görünür."
+    : state.view === "dusus"
+    ? "Son 7 günde fiyatı düşen ilanlar; tarih menüsü fiyatın düştüğü güne göre süzer. Fiyatı düşen ilanlar Kelepirler listesinde de fiyatın düştüğü güne göre görünür."
+    : state.view === "secim"
+    ? "Favoriler: en çok 150.000 km'deki; hatasız ve %10'dan fazla ucuz ilanlar ile en fazla 3 boyalı/değişen parçası olan ve %15'ten fazla ucuz ilanlar."
     : "İlanlar varsayılan olarak en ucuzdan (% Ucuz en yüksek) sıralıdır. Bir ilana tıklarsanız araç üzerinde hasar şeması açılır; ilan adına tıklarsanız ilan sayfasına gidersiniz.";
   if (state.range === "fav") {
     const missing = state.favs.size - all.filter(isFav).length;
     if (missing > 0) $("note").innerHTML = `${missing} favori ilanınız artık listede yok (satılmış ya da kaldırılmış olabilir). <button class="linkbtn" id="favclean" type="button">Listeden kaldır</button>`;
   }
 }
-$("range").onclick = e => {
-  const b = e.target.closest(".btn"); if (!b || !b.dataset.r) return;
-  state.range = b.dataset.r; state.limit = 100;
-  if (state.range === "kacan") state.sort = { key: "satis", dir: 1 };          // en hızlı satılan önce
-  else if (state.range === "dusus") state.sort = { key: "dusus", dir: -1 };    // en çok düşen önce
+function gorunumListesi(view){ return (view || state.view) === "kacan" ? state.kacan : state.rows; }
+$("range").addEventListener("click", e => {
+  const b = e.target.closest(".vbtn[data-v]"); if (!b) return;
+  state.view = b.dataset.v; state.limit = 100;
+  if (state.view === "kacan") state.sort = { key: "satis", dir: 1 };          // en hızlı satılan önce
+  else if (state.view === "dusus") state.sort = { key: "dusus", dir: -1 };    // en çok düşen önce
   else if (["satis", "dusus"].includes(state.sort.key)) state.sort = { key: "ucuz", dir: -1 };
+  // seçili tarih aralığında bu listede ilan yoksa boş sayfa yerine tümünü göster
+  if (state.range !== "fav" && state.range !== "all" && !gorunumListesi().some(r => inView(r, state.view) && inRange(r, state.range)))
+    state.range = "all";
   render();
-};
+});
+$("f-range").onchange = e => { state.range = e.target.value; state.limit = 100; render(); };
+$("tablewrap").addEventListener("click", e => { if (e.target.id === "range-all") { state.range = "all"; render(); } });
 ["f-q","f-yilmin","f-fmax","f-kmmax","f-umin"].forEach(id => $(id).oninput = () => { state.limit = 100; render(); });
-["f-brand","f-il","c-agir","c-deg","c-temiz"].forEach(id => $(id).onchange = () => { state.limit = 100; render(); });
+["f-brand","f-il","c-deg","c-temiz"].forEach(id => $(id).onchange = () => { state.limit = 100; render(); });
 $("f-reset").onclick = () => {
   ["f-q","f-yilmin","f-fmax","f-kmmax","f-umin","f-brand","f-il"].forEach(id => $(id).value = "");
-  ["c-agir","c-deg","c-temiz"].forEach(id => $(id).checked = false); render();
+  ["c-deg","c-temiz"].forEach(id => $(id).checked = false); render();
 };
 $("tablewrap").addEventListener("click", e => {
   const sb = e.target.closest(".sharecar");
@@ -747,7 +817,7 @@ $("tablewrap").addEventListener("click", e => {
 });
 $("msort").onchange = e => { const [k, d] = e.target.value.split(":"); state.sort = { key: k, dir: +d }; state.limit = 100; render(); };
 $("ftoggle").onclick = () => { const f = $("filters"); const o = f.classList.toggle("open"); $("ftoggle").textContent = o ? "Filtreleri gizle" : "Filtrele"; };
-$("share1").onclick = $("share2").onclick = shareLink;
+$("share1").onclick = shareLink;
 $("note").addEventListener("click", e => {
   if (e.target.id !== "favclean") return;
   const live = new Set(state.rows.map(r => r.url));
@@ -765,6 +835,21 @@ loadData();
 setInterval(loadData, 5 * 60 * 1000);
 
 
+/* ---------- Gece / gündüz modu (seçim bu tarayıcıda hatırlanır) ---------- */
+function koyuMu(){
+  const t = document.documentElement.dataset.tema;
+  return t ? t === "koyu" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function temaDugmesi(){ $("tema").textContent = koyuMu() ? "☀️ Gündüz" : "🌙 Gece"; $("tema").title = koyuMu() ? "Gündüz moduna geç" : "Gece moduna geç"; }
+$("tema").onclick = () => {
+  const yeni = koyuMu() ? "acik" : "koyu";
+  document.documentElement.dataset.tema = yeni;
+  try { localStorage.setItem("kelepir_tema", yeni); } catch (e) {}
+  temaDugmesi();
+};
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", temaDugmesi); } catch (e) {}
+temaDugmesi();
+
 /* ---------- Premium Telegram bildirimi: filtreyi bota kod olarak gönderir ---------- */
 const TR_HARF = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "Ç": "c", "Ğ": "g", "İ": "i", "I": "i", "Ö": "o", "Ş": "s", "Ü": "u", "â": "a", "î": "i", "û": "u" };
 const kisaKod = t => String(t || "").replace(/[çğıöşüÇĞİIÖŞÜâîû]/g, h => TR_HARF[h]).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -773,7 +858,7 @@ function bildirimKodu(){
   const p = [];
   if (n("b-umin") != null) p.push("u" + Math.round(n("b-umin")));
   if (v("b-boya") !== "") p.push("b" + v("b-boya"));
-  if ($("b-agir").checked) p.push("a");
+  p.push("a");   // ağır hasarlı ilan zaten siteye girmiyor
   if ($("b-kaput").checked) p.push("k");
   if ($("b-deg").checked) p.push("d");
   const fmin = n("b-fmin"), fmax = n("b-fmax");
@@ -797,7 +882,6 @@ function bildirimOzeti(){
   if (v("b-km")) p.push("en çok " + nf.format(+v("b-km")) + " km");
   if (v("b-umin")) p.push("en az %" + v("b-umin") + " ucuz");
   if (v("b-boya") !== "") p.push(v("b-boya") === "0" ? "boya/değişen yok" : "en fazla " + v("b-boya") + " boyalı/değişen");
-  if ($("b-agir").checked) p.push("ağır hasarsız");
   if ($("b-kaput").checked) p.push("kaput işlemsiz");
   if ($("b-deg").checked) p.push("değişensiz");
   p.push($("b-tur").selectedOptions[0].textContent.toLowerCase());
@@ -817,8 +901,9 @@ function bildirimAc(){
   $("b-fmax").value = $("f-fmax").value; $("b-yil").value = $("f-yilmin").value; $("b-km").value = $("f-kmmax").value;
   $("b-umin").value = $("f-umin").value || "10";
   $("b-boya").value = $("c-temiz").checked ? "0" : "";
-  $("b-deg").checked = $("c-deg").checked; if ($("c-agir").checked) $("b-agir").checked = true;
-  $("b-tur").value = state.range === "dusus" ? "t2" : "";
+  $("b-deg").checked = $("c-deg").checked;
+  $("b-tur").value = state.view === "dusus" ? "t2" : "";
+  if (state.view === "secim") { $("b-boya").value = "3"; if (!$("f-umin").value) $("b-umin").value = "15"; if (!$("f-kmmax").value) $("b-km").value = "150000"; }
   bildirimGuncelle();
   $("bdlg").showModal();
 }
